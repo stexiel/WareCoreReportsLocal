@@ -3139,6 +3139,40 @@
         let shipmentExcelData = [];
         let receiptExcelData = [];
 
+        // Извлекаем КИС из номера документа
+        // Примеры:
+        // "23.04.2026 день АLЦ-0154462 - мц3 (1)" -> "ALЦ-0154462"
+        // "2026.04.23 ночь 0155183 (2)" -> "ALЦ-0155183"
+        // "8422 арт" -> "ALЦ-8422"
+        function extractKISFromDocNum(docNum) {
+            if (!docNum) return '';
+            const str = docNum.toString().trim();
+            
+            // Сначала ищем ALЦ- или АLЦ-
+            const matchWithPrefix = str.match(/[AА]LЦ-(\d+)/);
+            if (matchWithPrefix) return 'ALЦ-' + matchWithPrefix[1];
+            
+            // Если нет ALЦ-, ищем цифры после слов "ночь", "день", или просто 4-7 значные цифры (но не год 2026)
+            // Сначала ищем после "ночь" или "день"
+            const afterWord = str.match(/(?:ночь|день)\s+(\d{4,7})/i);
+            if (afterWord) return 'ALЦ-' + afterWord[1];
+            
+            // Если нет после слов, ищем 4-7 значные цифры которые не 2026 (год)
+            const allDigits = str.match(/\b(\d{4,7})\b/g);
+            if (allDigits) {
+                // Фильтруем года (2026, 2025 и т.д.) и берем первое подходящее
+                for (const d of allDigits) {
+                    if (!d.startsWith('202') && !d.startsWith('201')) {
+                        return 'ALЦ-' + d;
+                    }
+                }
+                // Если все похожи на года, берем первое
+                return 'ALЦ-' + allDigits[0];
+            }
+            
+            return '';
+        }
+
         // Читаем Excel файл для отгрузки
         async function parseShipmentExcel(input) {
             const file = input.files[0];
@@ -3161,7 +3195,7 @@
                 const startTimeIdx = headers.findIndex(h => h && h.toString().includes('Время начала'));
                 const endTimeIdx = headers.findIndex(h => h && h.toString().includes('Время окончания'));
                 const machineNumIdx = headers.findIndex(h => h && h.toString().includes('Номер машины'));
-                const notesIdx = headers.findIndex(h => h && h.toString().includes('Примечания'));
+                const docNumIdx = headers.findIndex(h => h && h.toString().includes('Номер внешнего документа'));
                 
                 // Читаем данные (начиная со второй строки)
                 worksheet.eachRow((row, rowNumber) => {
@@ -3170,14 +3204,14 @@
                     const startTime = startTimeIdx >= 0 ? row.getCell(startTimeIdx + 1).value : '';
                     const endTime = endTimeIdx >= 0 ? row.getCell(endTimeIdx + 1).value : '';
                     const machineNum = machineNumIdx >= 0 ? row.getCell(machineNumIdx + 1).value : '';
-                    const notes = notesIdx >= 0 ? row.getCell(notesIdx + 1).value : '';
+                    const docNum = docNumIdx >= 0 ? row.getCell(docNumIdx + 1).value : '';
                     
                     if (startTime || endTime) {
                         data.push({
                             startTime,
                             endTime,
                             machineNum,
-                            notes
+                            docNum
                         });
                     }
                 });
@@ -3199,15 +3233,6 @@
             document.getElementById('shipmentRows').innerHTML = '';
             shipmentCount = 0;
             
-            // Форматируем КИС
-            function formatKIS(value) {
-                if (!value) return '';
-                const str = value.toString().trim();
-                if (str.startsWith('ALЦ-')) return str;
-                if (/^\d+$/.test(str)) return 'ALЦ-' + str;
-                return str;
-            }
-            
             // Извлекаем время из формата "YYYY.MM.DD HH:MM:SS" или из объекта Date -> "HH:MM:SS"
             function extractTime(value) {
                 if (!value) return '';
@@ -3228,7 +3253,7 @@
             
             // Добавляем каждую строку
             for (const row of shipmentExcelData) {
-                const kis = formatKIS(row.notes || row.machineNum);
+                const kis = extractKISFromDocNum(row.docNum);
                 const startTime = extractTime(row.startTime);
                 const endTime = extractTime(row.endTime);
                 

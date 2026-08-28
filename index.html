@@ -3297,23 +3297,20 @@
                 // Ищем индексы нужных столбцов
                 const startTimeIdx = headers.findIndex(h => h && h.toString().includes('Время начала'));
                 const endTimeIdx = headers.findIndex(h => h && h.toString().includes('Время окончания'));
-                const notesIdx = headers.findIndex(h => h && h.toString().includes('Примечания'));
                 const docNumIdx = headers.findIndex(h => h && h.toString().includes('Номер внешнего документа'));
-                
+
                 // Читаем данные (начиная со второй строки)
                 worksheet.eachRow((row, rowNumber) => {
                     if (rowNumber === 1) return; // пропускаем заголовок
-                    
+
                     const startTime = startTimeIdx >= 0 ? row.getCell(startTimeIdx + 1).value : '';
                     const endTime = endTimeIdx >= 0 ? row.getCell(endTimeIdx + 1).value : '';
-                    const notes = notesIdx >= 0 ? row.getCell(notesIdx + 1).value : '';
                     const docNum = docNumIdx >= 0 ? row.getCell(docNumIdx + 1).value : '';
-                    
+
                     if (startTime || endTime) {
                         data.push({
                             startTime,
                             endTime,
-                            notes,
                             docNum
                         });
                     }
@@ -3331,20 +3328,11 @@
                 alert('Сначала загрузите Excel файл');
                 return;
             }
-            
+
             // Очищаем существующие строки
             document.getElementById('receiptRows').innerHTML = '';
             receiptCount = 0;
-            
-            // Форматируем КИС
-            function formatKIS(value) {
-                if (!value) return '';
-                const str = value.toString().trim();
-                if (str.startsWith('ALЦ-') || str.startsWith('АLЦ-')) return str.replace('АLЦ-', 'ALЦ-');
-                if (/^\d+$/.test(str)) return 'ALЦ-' + str;
-                return str;
-            }
-            
+
             // Извлекаем КИС из номера документа
             // Примеры:
             // "23.04.2026 день АLЦ-0154462 - мц3 (1)" -> "ALЦ-0154462"
@@ -3399,7 +3387,7 @@
             
             // Добавляем каждую строку
             for (const row of receiptExcelData) {
-                const kis = formatKIS(row.notes) || extractKISFromDocNum(row.docNum);
+                const kis = extractKISFromDocNum(row.docNum);
                 const startTime = extractTime(row.startTime);
                 const endTime = extractTime(row.endTime);
                 

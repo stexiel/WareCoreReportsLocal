@@ -1628,10 +1628,46 @@
 
                     <div id="excelPreview" style="overflow-x:auto; margin-top:12px;"></div>
 
-                    <div style="margin-top:12px;">
+                    <div style="margin-top:12px; display:grid; grid-template-columns:repeat(4, 1fr); gap:12px;">
                         <div class="form-group" style="margin:0">
-                            <label class="form-label">Заголовок отчёта (строка вверху таблицы)</label>
-                            <input type="text" id="excelReportTitle" class="form-input" placeholder="Штабелер № 3 находится в ошибке с 14.09.2026, причина: обрыв ремня">
+                            <label class="form-label">Номер штабелера</label>
+                            <select id="excelStNum" class="form-input" style="padding:8px 10px;">
+                                <option value="" disabled selected>—</option>
+                                <option value="1">1</option>
+                                <option value="2">2</option>
+                                <option value="3">3</option>
+                                <option value="4">4</option>
+                                <option value="5">5</option>
+                                <option value="6">6</option>
+                                <option value="7">7</option>
+                                <option value="8">8</option>
+                                <option value="9">9</option>
+                                <option value="10">10</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin:0">
+                            <label class="form-label">Сколько шт.</label>
+                            <select id="excelStCount" class="form-input" style="padding:8px 10px;">
+                                <option value="" disabled selected>—</option>
+                                <option value="1">1</option>
+                                <option value="2">2</option>
+                                <option value="3">3</option>
+                                <option value="4">4</option>
+                                <option value="5">5</option>
+                                <option value="6">6</option>
+                                <option value="7">7</option>
+                                <option value="8">8</option>
+                                <option value="9">9</option>
+                                <option value="10">10</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin:0">
+                            <label class="form-label">Дата ошибки</label>
+                            <input type="date" id="excelStDate" class="form-input" style="padding:8px 10px;">
+                        </div>
+                        <div class="form-group" style="margin:0">
+                            <label class="form-label">Причина</label>
+                            <input type="text" id="excelStCause" class="form-input" placeholder="Обрыв ремня">
                         </div>
                     </div>
 
@@ -2762,7 +2798,10 @@
                 const sfn = document.getElementById('shiftFileName'); if (sfn) sfn.value = '';
                 const inzh = document.getElementById('excelInzhener'); if (inzh) inzh.value = '';
                 const tex = document.getElementById('excelTex'); if (tex) tex.value = '';
-                const rt = document.getElementById('excelReportTitle'); if (rt) rt.value = '';
+                const stNum = document.getElementById('excelStNum');   if (stNum) stNum.value = '';
+                const stCnt = document.getElementById('excelStCount'); if (stCnt) stCnt.value = '';
+                const stDt  = document.getElementById('excelStDate');  if (stDt) stDt.value = '';
+                const stCs  = document.getElementById('excelStCause'); if (stCs) stCs.value = '';
 
                 localStorage.removeItem('field_excelInput');
                 localStorage.removeItem('excelData');
@@ -2873,8 +2912,30 @@
             const vOTSRaw     = parseInt(document.getElementById('shiftVOTS').textContent) || autoVOTSMinutes || parseInt(localStorage.getItem('field_shiftVOTS')) || 0;
             const inzhener    = document.getElementById('excelInzhener').value || '';
             const tex         = document.getElementById('excelTex').value || '';
-            const reportTitle = document.getElementById('excelReportTitle').value.trim()
-                || 'Штабелер № ___ находится в ошибке с ___.___.______ г., причина: _______________________';
+
+            // Формируем заголовок из отдельных полей
+            const stNumRaw   = document.getElementById('excelStNum').value;
+            const stCountRaw = document.getElementById('excelStCount').value;
+            const stDateRaw  = document.getElementById('excelStDate').value;
+            const stCause    = document.getElementById('excelStCause').value.trim();
+
+            const stNum   = stNumRaw   ? parseInt(stNumRaw)   : '___';
+            const stCount = stCountRaw ? parseInt(stCountRaw) : '___';
+            let stRange = stNum;
+            if (stNumRaw && stCountRaw) {
+                const end = Math.min(10, stNum + stCount - 1);
+                stRange = stCount > 1 ? `${stNum}–${end}` : `${stNum}`;
+            }
+
+            let stDate = '___';
+            if (stDateRaw) {
+                const [y, m, d] = stDateRaw.split('-');
+                stDate = `${d}.${m}.${y}`;
+            }
+
+            const causeText = stCause || '_______________________';
+            const reportTitle = `Штабелер(ы) № ${stRange} в ошибке с ${stDate}, причина: ${causeText}`;
+
             const fileName    = (document.getElementById('excelFileName').value.trim() || 'stackers_report') + '.xlsx';
 
             // Конвертация минут → ЧЧ:ММ:СС
@@ -3683,7 +3744,8 @@
         const PERSIST_IDS = [
             'quickTimeInput', 'timeInput', 'palletInput', 'excelInput',
             'excelFileName', 'shiftFileName', 'excelInzhener', 'excelTex',
-            'excelReportTitle', 'shiftVOTS', 'shiftPalletsInput'
+            'excelStNum', 'excelStCount', 'excelStDate', 'excelStCause',
+            'shiftVOTS', 'shiftPalletsInput'
         ];
 
         function saveField(id) {

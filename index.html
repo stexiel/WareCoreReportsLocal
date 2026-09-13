@@ -1630,6 +1630,13 @@
 
                     <div style="margin-top:12px;">
                         <div class="form-group" style="margin:0">
+                            <label class="form-label">Заголовок отчёта (строка вверху таблицы)</label>
+                            <input type="text" id="excelReportTitle" class="form-input" placeholder="Штабелер № 3 находится в ошибке с 14.09.2026, причина: обрыв ремня">
+                        </div>
+                    </div>
+
+                    <div style="margin-top:12px;">
+                        <div class="form-group" style="margin:0">
                             <label class="form-label">Название файла (ошибки)</label>
                             <input type="text" id="excelFileName" class="form-input" placeholder="stackers_report">
                         </div>
@@ -2755,6 +2762,7 @@
                 const sfn = document.getElementById('shiftFileName'); if (sfn) sfn.value = '';
                 const inzh = document.getElementById('excelInzhener'); if (inzh) inzh.value = '';
                 const tex = document.getElementById('excelTex'); if (tex) tex.value = '';
+                const rt = document.getElementById('excelReportTitle'); if (rt) rt.value = '';
 
                 localStorage.removeItem('field_excelInput');
                 localStorage.removeItem('excelData');
@@ -2865,6 +2873,8 @@
             const vOTSRaw     = parseInt(document.getElementById('shiftVOTS').textContent) || autoVOTSMinutes || parseInt(localStorage.getItem('field_shiftVOTS')) || 0;
             const inzhener    = document.getElementById('excelInzhener').value || '';
             const tex         = document.getElementById('excelTex').value || '';
+            const reportTitle = document.getElementById('excelReportTitle').value.trim()
+                || 'Штабелер № ___ находится в ошибке с ___.___.______ г., причина: _______________________';
             const fileName    = (document.getElementById('excelFileName').value.trim() || 'stackers_report') + '.xlsx';
 
             // Конвертация минут → ЧЧ:ММ:СС
@@ -2955,6 +2965,21 @@
                 border: BORDER
             });
 
+            // Итоговое количество колонок таблицы (Время + 10 штабелеров + шаттлы + Причина + Решение)
+            const totalCols = 11 + shuttleCount + 2;
+
+            // Шапка отчёта в самом начале — одна объединённая строка, заполняется из поля
+            // «Заголовок отчёта» на странице (или плейсхолдером, если поле не заполнено)
+            const titleRow = ws.addRow([reportTitle]);
+            ws.mergeCells(titleRow.number, 1, titleRow.number, totalCols);
+            titleRow.height = 22;
+            titleRow.getCell(1).style = {
+                fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFBDD7EE' } },
+                font: { name: FONT, size: FSIZE + 1, bold: true, color: { argb: BLACK } },
+                alignment: { horizontal: 'center', vertical: 'middle', wrapText: false },
+                border: BORDER
+            };
+
             // Заголовки — КРАСНЫЙ фон, чёрный жирный Calibri 12
             const shuttleHeaders = excelShuttleIds.map((id, i) => excelShuttleIds.length > 1 ? `шаттлы ${i + 1}` : 'шаттлы');
             const headers = ['Время','1-штабелер','2-штабелер','3-штабелер','4-штабелер','5-штабелер','6-штабелер','7-штабелер','8-штабелер','9-штабелер','10-штабелер', ...shuttleHeaders, 'Причина ошибки','Решение ошибки'];
@@ -3029,7 +3054,7 @@
             ws.getColumn(legendStartCol + 1).width = 48;
 
             legendData.forEach((item, idx) => {
-                const wsRow = ws.getRow(idx + 2);
+                const wsRow = ws.getRow(idx + 3);
                 // Метка (Код ошибки, готов к работе, ВОТС, В ошибке)
                 // ВОТС и В ошибке — белый фон, красный текст; Код ошибки и готов к работе — цветной фон, чёрный текст
                 const isRedLabel = item.text === 'ВОТС' || item.text === 'В ошибке';
@@ -3658,7 +3683,7 @@
         const PERSIST_IDS = [
             'quickTimeInput', 'timeInput', 'palletInput', 'excelInput',
             'excelFileName', 'shiftFileName', 'excelInzhener', 'excelTex',
-            'shiftVOTS', 'shiftPalletsInput'
+            'excelReportTitle', 'shiftVOTS', 'shiftPalletsInput'
         ];
 
         function saveField(id) {

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'warecore-reports-v4';
+const CACHE_NAME = 'warecore-reports-v5';
 const urlsToCache = [
   './',
   './index.html',
@@ -45,6 +45,28 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('fetch', event => {
+  const url = new URL(event.request.url);
+  const isHtml = event.request.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html');
+
+  // HTML — network-first: всегда свежая версия, кэш только как офлайн fallback
+  if (isHtml) {
+    event.respondWith(
+      fetch(event.request).then(response => {
+        if (response.ok) {
+          const responseClone = response.clone();
+          caches.open(CACHE_NAME).then(cache => {
+            cache.put(event.request, responseClone);
+          });
+        }
+        return response;
+      }).catch(() => {
+        return caches.match(event.request).then(r => r || caches.match('./index.html'));
+      })
+    );
+    return;
+  }
+
+  // Остальное (иконки, CDN-библиотеки) — cache-first
   event.respondWith(
     caches.match(event.request)
       .then(response => {
@@ -52,7 +74,6 @@ self.addEventListener('fetch', event => {
           return response;
         }
         return fetch(event.request).then(response => {
-          // Кэшируем новые ресурсы
           if (response.ok) {
             const responseClone = response.clone();
             caches.open(CACHE_NAME).then(cache => {
@@ -60,11 +81,6 @@ self.addEventListener('fetch', event => {
             });
           }
           return response;
-        }).catch(() => {
-          // Офлайн fallback
-          if (event.request.mode === 'navigate') {
-            return caches.match('./index.html');
-          }
         });
       })
   );

@@ -1118,9 +1118,9 @@
 
             <div class="nav-section" data-section="senior">
                 <div class="nav-section-title">Старшие операторы</div>
-                <div class="nav-item" data-label="Отчет оптимизации паллет приемки" onclick="switchTab('palletReport')">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
-                    Отчет оптимизации паллет
+                <div class="nav-item" data-label="Отчет по складским запасам" onclick="switchTab('warehouseReport')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                    Отчет по складским запасам
                 </div>
             </div>
 
@@ -1771,17 +1771,60 @@
             </div>
         </div>
 
-        <div id="palletReportTab" class="hidden">
+        <div id="warehouseReportTab" class="hidden">
             <div class="card">
                 <div class="card-header">
                     <div>
-                        <h2 class="card-title">Отчет по оптимизации паллет приемки</h2>
-                        <p class="card-subtitle">Страница в разработке</p>
+                        <h2 class="card-title">Отчет по складским запасам</h2>
+                        <p class="card-subtitle">Загрузите Excel со складскими запасами — получите организованный отчёт по материалам с цветовой раскраской по статусу</p>
                     </div>
                 </div>
-                <div style="padding:60px; text-align:center; color:var(--text-secondary);">
-                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-bottom:16px; opacity:0.4;"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
-                    <p style="font-size:16px; font-weight:500;">Скоро будет готово</p>
+
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:16px;">
+                    <button class="btn btn-secondary" style="background:#7c3aed; color:#fff; border-color:#7c3aed;" onclick="document.getElementById('whStockFile').click()">📁 Загрузить складские запасы</button>
+                    <input type="file" id="whStockFile" accept=".xlsx,.xls" style="display:none;" onchange="loadWhStockFile(this)">
+                    <button class="btn btn-primary" onclick="analyzeWhStock()">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                        Сформировать отчёт
+                    </button>
+                    <button class="btn btn-secondary" onclick="clearWhStock()">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                        Очистить
+                    </button>
+                    <span id="whStockStatus" style="font-size:12px; color:var(--text-secondary);"></span>
+                </div>
+
+                <div id="whStockResults" class="hidden">
+                    <div class="stats-grid">
+                        <div class="stat-card stat-primary">
+                            <div class="stat-label">Всего записей</div>
+                            <div class="stat-value" id="whStockTotalRows">0</div>
+                        </div>
+                        <div class="stat-card stat-success">
+                            <div class="stat-label">Уникальных материалов</div>
+                            <div class="stat-value" id="whStockMaterials">0</div>
+                        </div>
+                        <div class="stat-card stat-warning">
+                            <div class="stat-label">Общее кол-во (шт)</div>
+                            <div class="stat-value" id="whStockTotalQty">0</div>
+                        </div>
+                        <div class="stat-card stat-danger">
+                            <div class="stat-label">В заморозке (Frozen)</div>
+                            <div class="stat-value" id="whStockFrozen">0</div>
+                        </div>
+                    </div>
+
+                    <div style="display:flex; gap:10px; margin:16px 0;">
+                        <button class="btn btn-primary" onclick="downloadWhStockExcel()">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h8"/><path d="M8 17h8"/></svg>
+                            Скачать Excel отчет
+                        </button>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header"><h2 class="card-title">Данные из файла</h2></div>
+                        <div id="whStockSummaryTable" style="overflow-x:auto; max-height:400px; overflow-y:auto;"></div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -2253,7 +2296,7 @@
             document.getElementById('palletTab').classList.add('hidden');
             document.getElementById('excelTab').classList.add('hidden');
             document.getElementById('palletOptTab').classList.add('hidden');
-            document.getElementById('palletReportTab').classList.add('hidden');
+            document.getElementById('warehouseReportTab').classList.add('hidden');
             document.getElementById('translatorTab').classList.add('hidden');
             document.getElementById('historyTab').classList.add('hidden');
             document.getElementById('settingsTab').classList.add('hidden');
@@ -2276,6 +2319,9 @@
             
             // Очищаем Excel данные тоже
             clearExcelData();
+
+            // Очищаем отчёт по складским запасам
+            if (typeof clearWhStock === 'function') clearWhStock();
             
             // Сохраняем очищенные значения
             const saveIds = ['quickTimeInput','timeInput','palletInput'];
@@ -2396,7 +2442,7 @@
             document.getElementById('palletTab').classList.add('hidden');
             document.getElementById('excelTab').classList.add('hidden');
             document.getElementById('palletOptTab').classList.add('hidden');
-            document.getElementById('palletReportTab').classList.add('hidden');
+            document.getElementById('warehouseReportTab').classList.add('hidden');
             document.getElementById('translatorTab').classList.add('hidden');
             document.getElementById('historyTab').classList.add('hidden');
             document.getElementById('settingsTab').classList.add('hidden');
@@ -4510,6 +4556,298 @@
             }
         }
         // ===== КОНЕЦ АКТ ПРИЕМКИ =====
+
+        // ===== ПАРСЕР СКЛАДСКИХ ЗАПАСОВ =====
+
+        function normalizeWhHeader(h) {
+            return (h || '').toString().replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+        }
+
+        function fmtWhDate(val) {
+            if (!val && val !== 0) return '';
+            if (val instanceof Date) {
+                const p = n => String(n).padStart(2, '0');
+                return `${val.getFullYear()}.${p(val.getMonth() + 1)}.${p(val.getDate())} ${p(val.getHours())}:${p(val.getMinutes())}:${p(val.getSeconds())}`;
+            }
+            return val.toString().trim();
+        }
+
+        // Разбор идентификатора локации на "базовую" ячейку и слот D1/D2, когда суффикс приклеен к самой локации
+        // (как в analyzePallets). Используется как запасной вариант, если нет отдельной колонки D1/D2.
+        function splitWhLocationSuffix(loc) {
+            const suffix = loc.slice(-2).toUpperCase();
+            if (suffix === 'D1' || suffix === 'D2') {
+                return { base: loc.slice(0, -2), slot: suffix };
+            }
+            return { base: loc, slot: '' };
+        }
+
+        // Общий парсер складских запасов: ищет строку заголовков и разбирает строки данных.
+        // Возвращает {rows: [...]} либо {error: '...'}
+        function parseWarehouseRows(rows) {
+            // Ищем строку заголовков (терпимо к переносам строк/пробелам в названиях)
+            let headerRowIdx = -1;
+            let colIdx = {};
+            for (let ri = 0; ri < Math.min(rows.length, 10); ri++) {
+                const r = rows[ri].map(normalizeWhHeader);
+                const hasMaterial = r.some(v => v.includes('номер материал'));
+                const hasLocation = r.some(v => v.includes('номер хранилищ') || v.includes('храни'));
+                if (hasMaterial && hasLocation) {
+                    headerRowIdx = ri;
+                    r.forEach((h, ci) => {
+                        if (h.includes('номер материал'))                             colIdx.materialIdx = ci;
+                        if (h.includes('materialspec'))                                     colIdx.specIdx = ci;
+                        if ((h.includes('название материала') || h.includes('наименование')) && colIdx.specIdx === undefined) colIdx.specIdx = ci;
+                        if ((h.includes('номер хранилищ') || h === 'номер храни') && colIdx.locationIdx === undefined) colIdx.locationIdx = ci;
+                        if (h.includes('время посадки'))                              colIdx.landingIdx = ci;
+                        if (h.includes('дата производства'))                          colIdx.prodDateIdx = ci;
+                        if (h.includes('validdate') || h.includes('срок годност'))    colIdx.validDateIdx = ci;
+                        if (h.includes('номер контейнера'))                           colIdx.containerIdx = ci;
+                        if (h.includes('количество запас'))                           colIdx.qtyStockIdx = ci;
+                        if (h.includes('имеющееся количество'))                       colIdx.qtyAvailIdx = ci;
+                        if (h.includes('состояние запас'))                            colIdx.statusIdx = ci;
+                    });
+                    break;
+                }
+            }
+
+            if (headerRowIdx < 0 || colIdx.locationIdx === undefined) {
+                return { error: 'Не найдена строка заголовков (нужны "Номер материала" и "Номер хранилища")' };
+            }
+
+            // Определяем, есть ли ОТДЕЛЬНАЯ колонка с D1/D2 сразу после локации
+            // (типичный формат выгрузки: "Номер хранилища" | "D1/D2" как соседний столбец)
+            let slotIdx;
+            const candidateIdx = colIdx.locationIdx + 1;
+            let d1d2Hits = 0, checked = 0;
+            for (let ri = headerRowIdx + 1; ri < Math.min(rows.length, headerRowIdx + 30); ri++) {
+                const v = (rows[ri][candidateIdx] || '').toString().trim().toUpperCase();
+                if (!v) continue;
+                checked++;
+                if (v === 'D1' || v === 'D2') d1d2Hits++;
+            }
+            if (checked > 0 && d1d2Hits === checked) {
+                slotIdx = candidateIdx;
+            }
+
+            const parsed = [];
+            for (let ri = headerRowIdx + 1; ri < rows.length; ri++) {
+                const r = rows[ri];
+                const material = colIdx.materialIdx !== undefined ? (r[colIdx.materialIdx] || '').toString().trim() : '';
+                const locationRaw = (r[colIdx.locationIdx] || '').toString().trim();
+                if (!material || !locationRaw) continue;
+
+                let base, slot;
+                if (slotIdx !== undefined) {
+                    base = locationRaw;
+                    const s = (r[slotIdx] || '').toString().trim().toUpperCase();
+                    slot = (s === 'D1' || s === 'D2') ? s : 'D1';
+                } else {
+                    const split = splitWhLocationSuffix(locationRaw);
+                    base = split.base;
+                    slot = split.slot;
+                }
+
+                parsed.push({
+                    material,
+                    spec:      colIdx.specIdx      !== undefined ? (r[colIdx.specIdx] || '').toString().trim() : '',
+                    base,
+                    slot,
+                    landing:   colIdx.landingIdx   !== undefined ? fmtWhDate(r[colIdx.landingIdx]) : '',
+                    prodDate:  colIdx.prodDateIdx  !== undefined ? fmtWhDate(r[colIdx.prodDateIdx]) : '',
+                    validDate: colIdx.validDateIdx !== undefined ? fmtWhDate(r[colIdx.validDateIdx]) : '',
+                    container: colIdx.containerIdx !== undefined ? (r[colIdx.containerIdx] || '').toString().trim() : '',
+                    qtyStock:  colIdx.qtyStockIdx  !== undefined ? (parseFloat((r[colIdx.qtyStockIdx] || '').toString().replace(',', '.')) || 0) : 0,
+                    qtyAvail:  colIdx.qtyAvailIdx  !== undefined ? (parseFloat((r[colIdx.qtyAvailIdx] || '').toString().replace(',', '.')) || 0) : 0,
+                    status:    colIdx.statusIdx    !== undefined ? (r[colIdx.statusIdx] || '').toString().trim() : ''
+                });
+            }
+            return { rows: parsed, headerRowIdx, colIdx };
+        }
+
+        // ===== ОТЧЕТ ПО СКЛАДСКИМ ЗАПАСАМ (Старшие операторы) =====
+        let whStockRows = [];       // распарсенные строки запасов: {material, spec, base, slot, ...}
+        let whStockHeaders = [];    // оригинальные заголовки из файла
+        let whStockRawRows = [];    // оригинальные строки (массивы значений, в исходном порядке колонок)
+        let whStockColIdx = {};     // индексы ключевых колонок (для раскраски по статусу)
+
+        function loadWhStockFile(input) {
+            const file = input.files[0];
+            if (!file) return;
+            const status = document.getElementById('whStockStatus');
+            status.textContent = 'Загрузка...';
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const wb = XLSX.read(data, { type: 'array', cellDates: true });
+                    const ws = wb.Sheets[wb.SheetNames[0]];
+                    const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+                    const res = parseWarehouseRows(rows);
+                    if (res.error) {
+                        status.textContent = '❌ ' + res.error;
+                        whStockRows = [];
+                        whStockHeaders = [];
+                        whStockRawRows = [];
+                        return;
+                    }
+                    whStockRows = res.rows;
+
+                    // Формируем отчётную таблицу в фиксированном виде (11 колонок)
+                    whStockHeaders = ['Номер материала', 'MaterialSpec', 'Номер хранилища', 'D1/D2', 'Время посадки', 'Дата производства', 'ValidDate', 'Номер контейнера', 'Количество запасов', 'Имеющееся количество', 'Состояние запасов'];
+                    whStockColIdx = { statusIdx: 10 };
+                    whStockRawRows = res.rows.map(r => [
+                        r.material, r.spec, r.base, r.slot, r.landing,
+                        r.prodDate, r.validDate, r.container, r.qtyStock, r.qtyAvail, r.status
+                    ]);
+
+                    status.textContent = `✅ Загружено ${whStockRows.length} строк`;
+                    analyzeWhStock();
+                } catch (err) {
+                    status.textContent = '❌ Ошибка: ' + err.message;
+                    console.error(err);
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function whStockRowBg(rowArr) {
+            const sIdx = whStockColIdx.statusIdx;
+            if (sIdx === undefined) return 'transparent';
+            const st = (rowArr[sIdx] || '').toString().trim().toLowerCase();
+            if (st === 'frozen') return 'rgba(239,68,68,0.15)';
+            if (st === 'normal') return 'rgba(34,197,94,0.10)';
+            return 'transparent';
+        }
+
+        function analyzeWhStock() {
+            if (!whStockRows.length) {
+                alert('Сначала загрузите файл со складскими запасами');
+                return;
+            }
+
+            const materials = new Set(whStockRows.map(r => r.material));
+            const totalQty = whStockRows.reduce((s, r) => s + (r.qtyAvail || r.qtyStock), 0);
+            const frozenRows = whStockRows.filter(r => r.status.toLowerCase() === 'frozen');
+
+            document.getElementById('whStockTotalRows').textContent = whStockRows.length;
+            document.getElementById('whStockMaterials').textContent = materials.size;
+            document.getElementById('whStockTotalQty').textContent = totalQty;
+            document.getElementById('whStockFrozen').textContent = frozenRows.length;
+
+            renderWhStockTable();
+            document.getElementById('whStockResults').classList.remove('hidden');
+        }
+
+        function renderWhStockTable() {
+            const el = document.getElementById('whStockSummaryTable');
+            const parts = [`<table style="width:100%; border-collapse:collapse; font-size:12px;"><thead><tr style="background:var(--border); position:sticky; top:0;">${whStockHeaders.map(c => `<th style="padding:6px 10px; border:1px solid var(--border); white-space:nowrap;">${c}</th>`).join('')}</tr></thead><tbody>`];
+            whStockRawRows.forEach(r => {
+                parts.push(`<tr style="background:${whStockRowBg(r)};">` +
+                    r.map(v => `<td style="padding:5px 10px; border:1px solid var(--border); white-space:nowrap;">${v}</td>`).join('') +
+                    '</tr>');
+            });
+            parts.push('</tbody></table>');
+            el.innerHTML = parts.join('');
+        }
+
+        function clearWhStock() {
+            whStockRows = [];
+            whStockHeaders = [];
+            whStockRawRows = [];
+            whStockColIdx = {};
+            document.getElementById('whStockFile').value = '';
+            document.getElementById('whStockStatus').textContent = '';
+            document.getElementById('whStockResults').classList.add('hidden');
+            document.getElementById('whStockSummaryTable').innerHTML = '';
+        }
+
+        function whColLetter(n) { // 1-based: 1->A, 27->AA ...
+            let s = '';
+            while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); }
+            return s;
+        }
+
+        async function downloadWhStockExcel() {
+            if (!whStockRows.length || !whStockRawRows.length) {
+                alert('Сначала загрузите файл и сформируйте отчёт');
+                return;
+            }
+
+            const status = document.getElementById('whStockStatus');
+            try {
+                status.textContent = '⏳ Формирование Excel...';
+                await new Promise(r => setTimeout(r, 30)); // дать статусу отрисоваться
+
+                const workbook = new ExcelJS.Workbook();
+                const ws = workbook.addWorksheet('Складские запасы');
+
+                const RED_ROW  = 'FFFFCCCC';
+                const GREY_HDR = 'FFD9D9D9';
+                const BLACK    = 'FF000000';
+                const FONT = 'Calibri', FSIZE = 11;
+                const BD = { top: { style: 'thin', color: { argb: BLACK } }, bottom: { style: 'thin', color: { argb: BLACK } }, left: { style: 'thin', color: { argb: BLACK } }, right: { style: 'thin', color: { argb: BLACK } } };
+
+                const nCols = whStockHeaders.length;
+
+                // Авто-ширина колонок по максимальной длине содержимого
+                const widths = whStockHeaders.map(h => h.length);
+                whStockRawRows.forEach(r => {
+                    for (let i = 0; i < r.length; i++) {
+                        const l = (r[i] === null || r[i] === undefined ? '' : r[i].toString()).length;
+                        if (l > widths[i]) widths[i] = l;
+                    }
+                });
+
+                for (let ci = 1; ci <= nCols; ci++) {
+                    const col = ws.getColumn(ci);
+                    col.width = Math.min(Math.max(widths[ci - 1] + 2, 8), 50);
+                    col.font = { name: FONT, size: FSIZE, color: { argb: BLACK } };
+                    col.border = BD;
+                    col.alignment = { horizontal: ci === 2 ? 'left' : 'center', vertical: 'middle' };
+                }
+
+                // Шапка таблицы — первая строка, без титульника и сводки
+                const hdrRow = ws.addRow(whStockHeaders);
+                hdrRow.eachCell(c => {
+                    c.style = {
+                        fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: GREY_HDR } },
+                        font: { name: FONT, size: FSIZE, bold: true, color: { argb: BLACK } },
+                        alignment: { horizontal: 'center', vertical: 'middle', wrapText: true },
+                        border: BD
+                    };
+                });
+                hdrRow.height = 30;
+                ws.views = [{ state: 'frozen', ySplit: 1 }];
+
+                // Значения как есть (строки — чтобы не было 8,26E+11 и не терялись нули)
+                const sIdx = whStockColIdx.statusIdx;
+                whStockRawRows.forEach(r => {
+                    const row = ws.addRow(r.map(v => (v === null || v === undefined) ? '' : v));
+                    const st = sIdx !== undefined ? (r[sIdx] || '').toString().trim().toLowerCase() : '';
+                    if (st === 'frozen') {
+                        row.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: RED_ROW } };
+                    }
+                });
+
+                const buffer = await workbook.xlsx.writeBuffer();
+                const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'sklad_zapasy.xlsx';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                status.textContent = `✅ Загружено ${whStockRows.length} строк, Excel сформирован`;
+            } catch (err) {
+                status.textContent = '❌ Ошибка при формировании Excel: ' + err.message;
+                console.error(err);
+            }
+        }
+        // ===== КОНЕЦ ОТЧЕТА ПО СКЛАДСКИМ ЗАПАСАМ =====
 
     </script>
 </body>

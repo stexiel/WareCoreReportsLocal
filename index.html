@@ -1118,9 +1118,21 @@
 
             <div class="nav-section" data-section="senior">
                 <div class="nav-section-title">Старшие операторы</div>
+                <div class="nav-item" data-label="Ежедневный остаток ПК1 и ПК2" onclick="switchTab('dailyStock')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    Ежедневный остаток ПК1 и ПК2
+                </div>
+                <div class="nav-item" data-label="Ежедневный остаток 2.0" onclick="switchTab('dailyStock2')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    Ежедневный остаток 2.0
+                </div>
                 <div class="nav-item" data-label="Отчет по складским запасам" onclick="switchTab('warehouseReport')">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
                     Отчет по складским запасам
+                </div>
+                <div class="nav-item" data-label="Отчет по складским запасам ПК2" onclick="switchTab('warehouseReport2')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                    Отчет по складским запасам ПК2
                 </div>
             </div>
 
@@ -1782,12 +1794,12 @@
 
                 <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:16px;">
                     <button class="btn btn-secondary" style="background:#7c3aed; color:#fff; border-color:#7c3aed;" onclick="document.getElementById('whStockFile').click()">📁 Загрузить складские запасы</button>
-                    <input type="file" id="whStockFile" accept=".xlsx,.xls" style="display:none;" onchange="loadWhStockFile(this)">
-                    <button class="btn btn-primary" onclick="analyzeWhStock()">
+                    <input type="file" id="whStockFile" accept=".xlsx,.xls" style="display:none;" onchange="loadWhStockFile(this, 'pk1')">
+                    <button class="btn btn-primary" onclick="analyzeWhStock('pk1')">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
                         Сформировать отчёт
                     </button>
-                    <button class="btn btn-secondary" onclick="clearWhStock()">
+                    <button class="btn btn-secondary" onclick="clearWhStock('pk1')">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                         Очистить
                     </button>
@@ -1800,14 +1812,7 @@
                             <div class="stat-label">Всего записей</div>
                             <div class="stat-value" id="whStockTotalRows">0</div>
                         </div>
-                        <div class="stat-card stat-success">
-                            <div class="stat-label">Уникальных материалов</div>
-                            <div class="stat-value" id="whStockMaterials">0</div>
-                        </div>
-                        <div class="stat-card stat-warning">
-                            <div class="stat-label">Общее кол-во (шт)</div>
-                            <div class="stat-value" id="whStockTotalQty">0</div>
-                        </div>
+
                         <div class="stat-card stat-danger">
                             <div class="stat-label">В заморозке (Frozen)</div>
                             <div class="stat-value" id="whStockFrozen">0</div>
@@ -1815,7 +1820,7 @@
                     </div>
 
                     <div style="display:flex; gap:10px; margin:16px 0;">
-                        <button class="btn btn-primary" onclick="downloadWhStockExcel()">
+                        <button class="btn btn-primary" onclick="downloadWhStockExcel('pk1')">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h8"/><path d="M8 17h8"/></svg>
                             Скачать Excel отчет
                         </button>
@@ -1825,6 +1830,205 @@
                         <div class="card-header"><h2 class="card-title">Данные из файла</h2></div>
                         <div id="whStockSummaryTable" style="overflow-x:auto; max-height:400px; overflow-y:auto;"></div>
                     </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="warehouseReport2Tab" class="hidden">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">Отчет по складским запасам ПК2</h2>
+                        <p class="card-subtitle">Загрузите Excel со складскими запасами ПК2 — получите организованный отчёт по материалам с цветовой раскраской по статусу</p>
+                    </div>
+                </div>
+
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:16px;">
+                    <button class="btn btn-secondary" style="background:#059669; color:#fff; border-color:#059669;" onclick="document.getElementById('whStock2File').click()">📁 Загрузить складские запасы ПК2</button>
+                    <input type="file" id="whStock2File" accept=".xlsx,.xls" style="display:none;" onchange="loadWhStockFile(this, 'pk2')">
+                    <button class="btn btn-primary" onclick="analyzeWhStock('pk2')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+                        Сформировать отчёт
+                    </button>
+                    <button class="btn btn-secondary" onclick="clearWhStock('pk2')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                        Очистить
+                    </button>
+                    <span id="whStock2Status" style="font-size:12px; color:var(--text-secondary);"></span>
+                </div>
+
+                <div id="whStock2Results" class="hidden">
+                    <div class="stats-grid">
+                        <div class="stat-card stat-primary">
+                            <div class="stat-label">Всего записей</div>
+                            <div class="stat-value" id="whStock2TotalRows">0</div>
+                        </div>
+
+                        <div class="stat-card stat-danger">
+                            <div class="stat-label">В блоке</div>
+                            <div class="stat-value" id="whStock2Frozen">0</div>
+                        </div>
+                    </div>
+
+                    <div style="display:flex; gap:10px; margin:16px 0;">
+                        <button class="btn btn-primary" onclick="downloadWhStockExcel('pk2')">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h8"/><path d="M8 17h8"/></svg>
+                            Скачать Excel отчет
+                        </button>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header"><h2 class="card-title">Данные из файла</h2></div>
+                        <div id="whStock2SummaryTable" style="overflow-x:auto; max-height:400px; overflow-y:auto;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="dailyStockTab" class="hidden">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">Ежедневный остаток ПК1 и ПК2</h2>
+                        <p class="card-subtitle">Загрузите файлы запасов ПК1 и ПК2 — получите объединённую таблицу с колонкой «Склад» и скачиваемый Excel-отчёт</p>
+                    </div>
+                </div>
+
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:16px;">
+                    <button class="btn btn-secondary" style="background:#7c3aed; color:#fff; border-color:#7c3aed;" onclick="document.getElementById('whDailyFilePk1').click()">📁 Загрузить ПК1</button>
+                    <input type="file" id="whDailyFilePk1" accept=".xlsx,.xls" style="display:none;" onchange="loadWhStockFile(this, 'daily', 'pk1')">
+                    <button class="btn btn-secondary" style="background:#059669; color:#fff; border-color:#059669;" onclick="document.getElementById('whDailyFilePk2').click()">📁 Загрузить ПК2</button>
+                    <input type="file" id="whDailyFilePk2" accept=".xlsx,.xls" style="display:none;" onchange="loadWhStockFile(this, 'daily', 'pk2')">
+                    <button class="btn btn-secondary" onclick="clearWhStock('daily')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                        Очистить
+                    </button>
+                    <span id="whDailyStatus" style="font-size:12px; color:var(--text-secondary);"></span>
+                </div>
+
+                <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; margin-bottom:16px; padding:14px; background:var(--surface); border:1px solid var(--border); border-radius:10px;">
+                    <div>
+                        <label style="font-size:12px; color:var(--text-secondary); display:block; margin-bottom:4px;">Дата отчёта</label>
+                        <input type="date" id="whDailyDate" onchange="updateWhDailyText('daily')" style="padding:8px 12px; border:1px solid var(--border); border-radius:8px; background:var(--bg); color:var(--text-primary); font-size:13px;">
+                    </div>
+                    <div>
+                        <label style="font-size:12px; color:var(--text-secondary); display:block; margin-bottom:4px;">Остатки ПК2 1 Блок</label>
+                        <input type="number" id="whDailyPk2B1" value="0" oninput="updateWhDailyText('daily')" style="width:110px; padding:8px 12px; border:1px solid var(--border); border-radius:8px; background:var(--bg); color:var(--text-primary); font-size:13px;">
+                    </div>
+                    <div>
+                        <label style="font-size:12px; color:var(--text-secondary); display:block; margin-bottom:4px;">Остатки ПК2 4 Блок</label>
+                        <input type="number" id="whDailyPk2B4" value="0" oninput="updateWhDailyText('daily')" style="width:110px; padding:8px 12px; border:1px solid var(--border); border-radius:8px; background:var(--bg); color:var(--text-primary); font-size:13px;">
+                    </div>
+                    <div>
+                        <label style="font-size:12px; color:var(--text-secondary); display:block; margin-bottom:4px;">Сколько приняли ПК2 (вручную)</label>
+                        <input type="number" id="whDailyPk2Accepted" value="0" oninput="updateWhDailyText('daily')" style="width:110px; padding:8px 12px; border:1px solid var(--border); border-radius:8px; background:var(--bg); color:var(--text-primary); font-size:13px;">
+                    </div>
+                    <div>
+                        <label style="font-size:12px; color:var(--text-secondary); display:block; margin-bottom:4px;">Остатки ПК1 4 Блок</label>
+                        <input type="number" id="whDailyPk1B4" value="0" oninput="updateWhDailyText('daily')" style="width:110px; padding:8px 12px; border:1px solid var(--border); border-radius:8px; background:var(--bg); color:var(--text-primary); font-size:13px;">
+                    </div>
+                </div>
+
+                <div id="whDailyResults" class="hidden">
+                    <div class="stats-grid">
+                        <div class="stat-card stat-primary">
+                            <div class="stat-label">Записей ПК1</div>
+                            <div class="stat-value" id="whDailyPk1Rows">0</div>
+                        </div>
+                        <div class="stat-card stat-danger">
+                            <div class="stat-label">В блоке ПК1</div>
+                            <div class="stat-value" id="whDailyPk1Blocked">0</div>
+                        </div>
+                        <div class="stat-card stat-success">
+                            <div class="stat-label">Записей ПК2</div>
+                            <div class="stat-value" id="whDailyPk2Rows">0</div>
+                        </div>
+                        <div class="stat-card stat-danger">
+                            <div class="stat-label">В блоке ПК2</div>
+                            <div class="stat-value" id="whDailyPk2Blocked">0</div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div id="whDailyTextCard" class="card hidden">
+                    <div class="card-header" style="display:flex; justify-content:space-between; align-items:center;">
+                        <h2 class="card-title">Текст для отправки</h2>
+                        <button class="btn btn-primary" onclick="copyWhDailyText('daily')">📋 Копировать текст</button>
+                    </div>
+                    <pre id="whDailyText" style="padding:14px; font-size:14px; font-family:inherit; white-space:pre-wrap; color:var(--text-primary); margin:0;"></pre>
+                </div>
+            </div>
+        </div>
+
+        <div id="dailyStock2Tab" class="hidden">
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h2 class="card-title">Ежедневный остаток ПК1 и ПК2 — 2.0</h2>
+                        <p class="card-subtitle">Единый формат: загрузите файлы складских запасов ПК1 и ПК2 (одинаковая структура) — получите текст для отправки и Excel-отчёт</p>
+                    </div>
+                </div>
+
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:16px;">
+                    <button class="btn btn-secondary" style="background:#7c3aed; color:#fff; border-color:#7c3aed;" onclick="document.getElementById('whDaily2FilePk1').click()">📁 Загрузить ПК1</button>
+                    <input type="file" id="whDaily2FilePk1" accept=".xlsx,.xls" style="display:none;" onchange="loadWhStockFile(this, 'daily2', 'pk1')">
+                    <button class="btn btn-secondary" style="background:#059669; color:#fff; border-color:#059669;" onclick="document.getElementById('whDaily2FilePk2').click()">📁 Загрузить ПК2</button>
+                    <input type="file" id="whDaily2FilePk2" accept=".xlsx,.xls" style="display:none;" onchange="loadWhStockFile(this, 'daily2', 'pk2')">
+                    <button class="btn btn-secondary" onclick="clearWhStock('daily2')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                        Очистить
+                    </button>
+                    <span id="whDaily2Status" style="font-size:12px; color:var(--text-secondary);"></span>
+                </div>
+
+                <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; margin-bottom:16px; padding:14px; background:var(--surface); border:1px solid var(--border); border-radius:10px;">
+                    <div>
+                        <label style="font-size:12px; color:var(--text-secondary); display:block; margin-bottom:4px;">Дата отчёта</label>
+                        <input type="date" id="whDaily2Date" onchange="updateWhDailyText('daily2')" style="padding:8px 12px; border:1px solid var(--border); border-radius:8px; background:var(--bg); color:var(--text-primary); font-size:13px;">
+                    </div>
+                    <div>
+                        <label style="font-size:12px; color:var(--text-secondary); display:block; margin-bottom:4px;">Остатки ПК2 1 Блок</label>
+                        <input type="number" id="whDaily2Pk2B1" value="0" oninput="updateWhDailyText('daily2')" style="width:110px; padding:8px 12px; border:1px solid var(--border); border-radius:8px; background:var(--bg); color:var(--text-primary); font-size:13px;">
+                    </div>
+                    <div>
+                        <label style="font-size:12px; color:var(--text-secondary); display:block; margin-bottom:4px;">Остатки ПК2 4 Блок</label>
+                        <input type="number" id="whDaily2Pk2B4" value="0" oninput="updateWhDailyText('daily2')" style="width:110px; padding:8px 12px; border:1px solid var(--border); border-radius:8px; background:var(--bg); color:var(--text-primary); font-size:13px;">
+                    </div>
+                    <div>
+                        <label style="font-size:12px; color:var(--text-secondary); display:block; margin-bottom:4px;">Остатки ПК1 4 Блок</label>
+                        <input type="number" id="whDaily2Pk1B4" value="0" oninput="updateWhDailyText('daily2')" style="width:110px; padding:8px 12px; border:1px solid var(--border); border-radius:8px; background:var(--bg); color:var(--text-primary); font-size:13px;">
+                    </div>
+                </div>
+
+                <div id="whDaily2Results" class="hidden">
+                    <div class="stats-grid">
+                        <div class="stat-card stat-primary">
+                            <div class="stat-label">Записей ПК1</div>
+                            <div class="stat-value" id="whDaily2Pk1Rows">0</div>
+                        </div>
+                        <div class="stat-card stat-danger">
+                            <div class="stat-label">В блоке ПК1</div>
+                            <div class="stat-value" id="whDaily2Pk1Blocked">0</div>
+                        </div>
+                        <div class="stat-card stat-success">
+                            <div class="stat-label">Записей ПК2</div>
+                            <div class="stat-value" id="whDaily2Pk2Rows">0</div>
+                        </div>
+                        <div class="stat-card stat-danger">
+                            <div class="stat-label">В блоке ПК2</div>
+                            <div class="stat-value" id="whDaily2Pk2Blocked">0</div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div id="whDaily2TextCard" class="card hidden">
+                    <div class="card-header" style="display:flex; justify-content:space-between; align-items:center;">
+                        <h2 class="card-title">Текст для отправки</h2>
+                        <button class="btn btn-primary" onclick="copyWhDailyText('daily2')">📋 Копировать текст</button>
+                    </div>
+                    <pre id="whDaily2Text" style="padding:14px; font-size:14px; font-family:inherit; white-space:pre-wrap; color:var(--text-primary); margin:0;"></pre>
                 </div>
             </div>
         </div>
@@ -2297,6 +2501,9 @@
             document.getElementById('excelTab').classList.add('hidden');
             document.getElementById('palletOptTab').classList.add('hidden');
             document.getElementById('warehouseReportTab').classList.add('hidden');
+            document.getElementById('warehouseReport2Tab').classList.add('hidden');
+            document.getElementById('dailyStockTab').classList.add('hidden');
+            document.getElementById('dailyStock2Tab').classList.add('hidden');
             document.getElementById('translatorTab').classList.add('hidden');
             document.getElementById('historyTab').classList.add('hidden');
             document.getElementById('settingsTab').classList.add('hidden');
@@ -2320,8 +2527,8 @@
             // Очищаем Excel данные тоже
             clearExcelData();
 
-            // Очищаем отчёт по складским запасам
-            if (typeof clearWhStock === 'function') clearWhStock();
+            // Очищаем отчёты по складским запасам
+            if (typeof clearWhStock === 'function') { clearWhStock('pk1'); clearWhStock('pk2'); clearWhStock('daily'); clearWhStock('daily2'); }
             
             // Сохраняем очищенные значения
             const saveIds = ['quickTimeInput','timeInput','palletInput'];
@@ -2443,6 +2650,9 @@
             document.getElementById('excelTab').classList.add('hidden');
             document.getElementById('palletOptTab').classList.add('hidden');
             document.getElementById('warehouseReportTab').classList.add('hidden');
+            document.getElementById('warehouseReport2Tab').classList.add('hidden');
+            document.getElementById('dailyStockTab').classList.add('hidden');
+            document.getElementById('dailyStock2Tab').classList.add('hidden');
             document.getElementById('translatorTab').classList.add('hidden');
             document.getElementById('historyTab').classList.add('hidden');
             document.getElementById('settingsTab').classList.add('hidden');
@@ -4603,6 +4813,7 @@
                         if (h.includes('дата производства'))                          colIdx.prodDateIdx = ci;
                         if (h.includes('validdate') || h.includes('срок годност'))    colIdx.validDateIdx = ci;
                         if (h.includes('номер контейнера'))                           colIdx.containerIdx = ci;
+                        if (h.includes('парти') || h === 'batch' || h === 'lot')      colIdx.batchIdx = ci;
                         if (h.includes('количество запас'))                           colIdx.qtyStockIdx = ci;
                         if (h.includes('имеющееся количество'))                       colIdx.qtyAvailIdx = ci;
                         if (h.includes('состояние запас'))                            colIdx.statusIdx = ci;
@@ -4649,6 +4860,7 @@
                 }
 
                 parsed.push({
+                    _fmt: 'pk1',
                     material,
                     spec:      colIdx.specIdx      !== undefined ? (r[colIdx.specIdx] || '').toString().trim() : '',
                     base,
@@ -4657,6 +4869,7 @@
                     prodDate:  colIdx.prodDateIdx  !== undefined ? fmtWhDate(r[colIdx.prodDateIdx]) : '',
                     validDate: colIdx.validDateIdx !== undefined ? fmtWhDate(r[colIdx.validDateIdx]) : '',
                     container: colIdx.containerIdx !== undefined ? (r[colIdx.containerIdx] || '').toString().trim() : '',
+                    batch:     colIdx.batchIdx     !== undefined ? (r[colIdx.batchIdx] || '').toString().trim() : '',
                     qtyStock:  colIdx.qtyStockIdx  !== undefined ? (parseFloat((r[colIdx.qtyStockIdx] || '').toString().replace(',', '.')) || 0) : 0,
                     qtyAvail:  colIdx.qtyAvailIdx  !== undefined ? (parseFloat((r[colIdx.qtyAvailIdx] || '').toString().replace(',', '.')) || 0) : 0,
                     status:    colIdx.statusIdx    !== undefined ? (r[colIdx.statusIdx] || '').toString().trim() : ''
@@ -4665,16 +4878,127 @@
             return { rows: parsed, headerRowIdx, colIdx };
         }
 
-        // ===== ОТЧЕТ ПО СКЛАДСКИМ ЗАПАСАМ (Старшие операторы) =====
-        let whStockRows = [];       // распарсенные строки запасов: {material, spec, base, slot, ...}
-        let whStockHeaders = [];    // оригинальные заголовки из файла
-        let whStockRawRows = [];    // оригинальные строки (массивы значений, в исходном порядке колонок)
-        let whStockColIdx = {};     // индексы ключевых колонок (для раскраски по статусу)
+        // Дата без времени: 'YYYY-MM-DD' (для Production/Expiration Date формата ПК2)
+        function fmtWhDateOnly(val) {
+            if (!val && val !== 0) return '';
+            if (val instanceof Date) {
+                const p = n => String(n).padStart(2, '0');
+                return `${val.getFullYear()}-${p(val.getMonth() + 1)}-${p(val.getDate())}`;
+            }
+            const s = val.toString().trim();
+            const m = s.match(/^(\d{4})[-.](\d{2})[-.](\d{2})/);
+            return m ? `${m[1]}-${m[2]}-${m[3]}` : s;
+        }
 
-        function loadWhStockFile(input) {
+        // Парсер формата ПК2 (выгрузка WMS, ~34 колонки: «Код артикула», «托盘在库标记», «WCS点位» и т.д.)
+        function parseWarehousePk2Rows(rows) {
+            let headerRowIdx = -1;
+            let colIdx = {};
+            for (let ri = 0; ri < Math.min(rows.length, 10); ri++) {
+                const r = rows[ri].map(normalizeWhHeader);
+                const hasArt = r.some(v => v.includes('код артикул'));
+                const hasTrace = r.some(v => v.includes('трассировк'));
+                if (hasArt && hasTrace) {
+                    headerRowIdx = ri;
+                    r.forEach((h, ci) => {
+                        if (h.includes('код артикул'))                                 colIdx.materialIdx = ci;
+                        if (h.includes('описание продукта') && colIdx.specIdx === undefined) colIdx.specIdx = ci;
+                        if (h.includes('номер партии'))                                colIdx.batchIdx = ci;
+                        if (h.includes('трассировк'))                                  colIdx.traceIdx = ci;
+                        if (h === 'кол-во запасов' || h === 'количество запасов')      colIdx.qtyStockIdx = ci;
+                        if (h.includes('доступных'))                                   colIdx.qtyAvailIdx = ci;
+                        if (h === 'lotatt05')                                          colIdx.lotIdx = ci;
+                        if (h.includes('托盘在库标记'))                                 colIdx.flagIdx = ci;
+                        if (h.includes('библиотечное кодирование'))                    colIdx.locationIdx = ci;
+                        if (h.includes('wcs'))                                         colIdx.wcsIdx = ci;
+                        if (h.includes('штабелер'))                                    colIdx.stackerIdx = ci;
+                        if (h === 'production date' || h.includes('дата производства')) colIdx.prodDateIdx = ci;
+                        if (h === 'expiration date' || h.includes('срок годност'))     colIdx.validDateIdx = ci;
+                    });
+                    break;
+                }
+            }
+
+            if (headerRowIdx < 0 || colIdx.materialIdx === undefined) {
+                return { error: 'Не найдена строка заголовков (нужны "Код артикула" и "Идентификатор трассировки")' };
+            }
+
+            const cell = (r, i) => i !== undefined ? (r[i] || '').toString().trim() : '';
+            const num = (r, i) => i !== undefined ? (parseFloat((r[i] || '').toString().replace(',', '.')) || 0) : 0;
+
+            const parsed = [];
+            for (let ri = headerRowIdx + 1; ri < rows.length; ri++) {
+                const r = rows[ri];
+                const material = cell(r, colIdx.materialIdx);
+                if (!material) continue;
+                parsed.push({
+                    _fmt: 'pk2',
+                    material,
+                    spec:      cell(r, colIdx.specIdx),
+                    batch:     cell(r, colIdx.batchIdx),
+                    trace:     cell(r, colIdx.traceIdx),
+                    base:      cell(r, colIdx.locationIdx),
+                    slot:      '',
+                    wcs:       cell(r, colIdx.wcsIdx),
+                    stacker:   cell(r, colIdx.stackerIdx),
+                    lot:       cell(r, colIdx.lotIdx),
+                    flag:      cell(r, colIdx.flagIdx).toUpperCase(),
+                    landing:   '',
+                    prodDate:  fmtWhDateOnly(colIdx.prodDateIdx !== undefined ? r[colIdx.prodDateIdx] : ''),
+                    validDate: fmtWhDateOnly(colIdx.validDateIdx !== undefined ? r[colIdx.validDateIdx] : ''),
+                    container: '',
+                    qtyStock:  num(r, colIdx.qtyStockIdx),
+                    qtyAvail:  num(r, colIdx.qtyAvailIdx),
+                    status:    ''
+                });
+            }
+            return { rows: parsed, headerRowIdx, colIdx };
+        }
+
+        // ===== ОТЧЕТЫ ПО СКЛАДСКИМ ЗАПАСАМ (Старшие операторы) =====
+        // Три страницы на одном движке: pk1 — «Отчет по складским запасам ПК1»,
+        // pk2 — «Отчет по складским запасам ПК2», daily — «Ежедневный остаток ПК1 и ПК2».
+        const WH_HEADERS = ['Номер материала', 'MaterialSpec', 'Номер хранилища', 'D1/D2', 'Время посадки', 'Дата производства', 'ValidDate', 'Номер контейнера', 'Номер партии', 'Количество запасов', 'Имеющееся количество', 'Состояние запасов'];
+        const WH_HEADERS_PK2 = ['Код артикула', 'Описание продукта', 'Номер партии производства', 'Идентификатор трассировки', 'Кол-во запасов', 'Кол-во доступных', 'LOTATT05', '托盘在库标记', 'Библиотечное кодирование', 'WCS点位', 'Номер штабелера', 'Production Date', 'Expiration Date'];
+        const WH_LABELS = { pk1: 'ПК1', pk2: 'ПК2' };
+
+        const WH_PAGES = {
+            pk1:   { prefix: 'whStock',  file: 'sklad_zapasy_pk1.xlsx',  daily: false },
+            pk2:   { prefix: 'whStock2', file: 'sklad_zapasy_pk2.xlsx',  daily: false },
+            daily:  { prefix: 'whDaily',  file: 'ostatok_pk1_pk2.xlsx',   daily: true  },
+            daily2: { prefix: 'whDaily2', file: 'ostatok_pk1_pk2.xlsx',   daily: true  }
+        };
+
+        // Отчётные строки (массивы ячеек). Для daily-страниц хранятся отдельно по складам.
+        const whReportData = { pk1: [], pk2: [], daily_pk1: [], daily_pk2: [], daily2_pk1: [], daily2_pk2: [] };
+        // Исходные распарсенные объекты (нужны для подсчётов в ежедневном остатке)
+        const whParsedData = { pk1: [], pk2: [], daily_pk1: [], daily_pk2: [], daily2_pk1: [], daily2_pk2: [] };
+
+        function whHeadersForFmt(fmt) { return fmt === 'pk2' ? WH_HEADERS_PK2 : WH_HEADERS; }
+        function whFmtOf(key)         { const p = whParsedData[key][0]; return p ? p._fmt : 'pk1'; }
+
+        // «В блоке»: ПК1 — состояние Frozen; ПК2 — флаг 托盘在库标记 = Y и доступных = 0
+        function whIsBlocked(r) {
+            if (r._fmt === 'pk2') return r.flag === 'Y' && !(r.qtyAvail > 0);
+            return (r.status || '').toString().trim().toLowerCase() === 'frozen';
+        }
+
+        function whRowToCells(r, whTag) {
+            const cells = r._fmt === 'pk2'
+                ? [r.material, r.spec, r.batch, r.trace, r.qtyStock, r.qtyAvail, r.lot, r.flag, r.base, r.wcs, r.stacker, r.prodDate, r.validDate]
+                : [r.material, r.spec, r.base, r.slot, r.landing, r.prodDate, r.validDate, r.container, r.batch, r.qtyStock, r.qtyAvail, r.status];
+            return whTag ? [whTag].concat(cells) : cells;
+        }
+
+        function whGetRows(key) {
+            return WH_PAGES[key].daily ? whReportData[key + '_pk1'].concat(whReportData[key + '_pk2']) : whReportData[key];
+        }
+
+        function loadWhStockFile(input, key, whPart) {
             const file = input.files[0];
             if (!file) return;
-            const status = document.getElementById('whStockStatus');
+            const cfg = WH_PAGES[key];
+            const status = document.getElementById(cfg.prefix + 'Status');
             status.textContent = 'Загрузка...';
 
             const reader = new FileReader();
@@ -4684,26 +5008,23 @@
                     const wb = XLSX.read(data, { type: 'array', cellDates: true });
                     const ws = wb.Sheets[wb.SheetNames[0]];
                     const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
-                    const res = parseWarehouseRows(rows);
+                    // Автоопределение формата: сначала ПК1 («Номер материала»/«Номер хранилища»), затем ПК2 («Код артикула»/«托盘在库标记»)
+                    let res = parseWarehouseRows(rows);
+                    if (res.error) res = parseWarehousePk2Rows(rows);
                     if (res.error) {
                         status.textContent = '❌ ' + res.error;
-                        whStockRows = [];
-                        whStockHeaders = [];
-                        whStockRawRows = [];
                         return;
                     }
-                    whStockRows = res.rows;
-
-                    // Формируем отчётную таблицу в фиксированном виде (11 колонок)
-                    whStockHeaders = ['Номер материала', 'MaterialSpec', 'Номер хранилища', 'D1/D2', 'Время посадки', 'Дата производства', 'ValidDate', 'Номер контейнера', 'Количество запасов', 'Имеющееся количество', 'Состояние запасов'];
-                    whStockColIdx = { statusIdx: 10 };
-                    whStockRawRows = res.rows.map(r => [
-                        r.material, r.spec, r.base, r.slot, r.landing,
-                        r.prodDate, r.validDate, r.container, r.qtyStock, r.qtyAvail, r.status
-                    ]);
-
-                    status.textContent = `✅ Загружено ${whStockRows.length} строк`;
-                    analyzeWhStock();
+                    if (cfg.daily) {
+                        whParsedData[key + '_' + whPart] = res.rows;
+                        whReportData[key + '_' + whPart] = res.rows.map(r => whRowToCells(r, WH_LABELS[whPart]));
+                        status.textContent = `✅ ${WH_LABELS[whPart]}: ${res.rows.length} строк | всего: ${whGetRows(key).length}`;
+                    } else {
+                        whParsedData[key] = res.rows;
+                        whReportData[key] = res.rows.map(r => whRowToCells(r));
+                        status.textContent = `✅ Загружено ${res.rows.length} строк`;
+                    }
+                    analyzeWhStock(key);
                 } catch (err) {
                     status.textContent = '❌ Ошибка: ' + err.message;
                     console.error(err);
@@ -4713,54 +5034,140 @@
         }
 
         function whStockRowBg(rowArr) {
-            const sIdx = whStockColIdx.statusIdx;
-            if (sIdx === undefined) return 'transparent';
-            const st = (rowArr[sIdx] || '').toString().trim().toLowerCase();
+            // «Состояние запасов» — всегда последняя колонка в раскладке ПК1; у ПК2 статуса нет
+            const st = (rowArr[rowArr.length - 1] || '').toString().trim().toLowerCase();
             if (st === 'frozen') return 'rgba(239,68,68,0.15)';
             if (st === 'normal') return 'rgba(34,197,94,0.10)';
             return 'transparent';
         }
 
-        function analyzeWhStock() {
-            if (!whStockRows.length) {
+        function analyzeWhStock(key) {
+            const cfg = WH_PAGES[key];
+            const raw = whGetRows(key);
+            if (!raw.length) {
                 alert('Сначала загрузите файл со складскими запасами');
                 return;
             }
 
-            const materials = new Set(whStockRows.map(r => r.material));
-            const totalQty = whStockRows.reduce((s, r) => s + (r.qtyAvail || r.qtyStock), 0);
-            const frozenRows = whStockRows.filter(r => r.status.toLowerCase() === 'frozen');
+            if (cfg.daily) {
+                const p1 = whParsedData[key + '_pk1'], p2 = whParsedData[key + '_pk2'];
+                document.getElementById(cfg.prefix + 'Pk1Rows').textContent = p1.length;
+                document.getElementById(cfg.prefix + 'Pk1Blocked').textContent = p1.filter(whIsBlocked).length;
+                document.getElementById(cfg.prefix + 'Pk2Rows').textContent = p2.length;
+                document.getElementById(cfg.prefix + 'Pk2Blocked').textContent = p2.filter(whIsBlocked).length;
+            } else {
+                document.getElementById(cfg.prefix + 'TotalRows').textContent = raw.length;
+                document.getElementById(cfg.prefix + 'Frozen').textContent = whParsedData[key].filter(whIsBlocked).length;
+            }
 
-            document.getElementById('whStockTotalRows').textContent = whStockRows.length;
-            document.getElementById('whStockMaterials').textContent = materials.size;
-            document.getElementById('whStockTotalQty').textContent = totalQty;
-            document.getElementById('whStockFrozen').textContent = frozenRows.length;
-
-            renderWhStockTable();
-            document.getElementById('whStockResults').classList.remove('hidden');
+            renderWhStockTable(key);
+            document.getElementById(cfg.prefix + 'Results').classList.remove('hidden');
+            if (cfg.daily) updateWhDailyText(key);
         }
 
-        function renderWhStockTable() {
-            const el = document.getElementById('whStockSummaryTable');
-            const parts = [`<table style="width:100%; border-collapse:collapse; font-size:12px;"><thead><tr style="background:var(--border); position:sticky; top:0;">${whStockHeaders.map(c => `<th style="padding:6px 10px; border:1px solid var(--border); white-space:nowrap;">${c}</th>`).join('')}</tr></thead><tbody>`];
-            whStockRawRows.forEach(r => {
-                parts.push(`<tr style="background:${whStockRowBg(r)};">` +
-                    r.map(v => `<td style="padding:5px 10px; border:1px solid var(--border); white-space:nowrap;">${v}</td>`).join('') +
-                    '</tr>');
+        function whFmtNum(n) {
+            return (n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+        }
+
+        function updateWhDailyText(key) {
+            const cfg = WH_PAGES[key];
+            const dateEl = document.getElementById(cfg.prefix + 'Date');
+            if (!dateEl.value) {
+                const t = new Date();
+                const p = n => String(n).padStart(2, '0');
+                dateEl.value = `${t.getFullYear()}-${p(t.getMonth() + 1)}-${p(t.getDate())}`;
+            }
+            const [y, m, d] = dateEl.value.split('-');
+            const dateStr = `${d}.${m}.${y}`;
+            // Смена с 08:00 выбранной даты до 08:00 следующего дня
+            const from = new Date(+y, +m - 1, +d, 8, 0, 0);
+            const to = new Date(from.getTime() + 24 * 3600 * 1000);
+            const parseLanding = s => { // 'YYYY.MM.DD HH:MM:SS' -> timestamp
+                const t = (s || '').match(/(\d{4})\.(\d{2})\.(\d{2}) (\d{2}):(\d{2}):(\d{2})/);
+                return t ? new Date(+t[1], +t[2] - 1, +t[3], +t[4], +t[5], +t[6]).getTime() : NaN;
+            };
+
+            const pk1 = whParsedData[key + '_pk1'], pk2 = whParsedData[key + '_pk2'];
+            // «В блоке»: ПК1 — Frozen; ПК2 — флаг Y и доступных = 0
+            const blockCnt = rows => rows.filter(whIsBlocked).length;
+            // «Остатки робот»: ПК1 — стеллажные адреса L..X..Y..Z.. (без напольных зон); ПК2 — флаг 托盘在库标记 = Y
+            const robotCnt = rows => rows.filter(r => r._fmt === 'pk2' ? r.flag === 'Y' : /^L\d+X\d+Y\d+Z\d+/i.test(r.base)).length;
+            // «Сколько приняли» — посадки в интервале смены 08:00–08:00
+            const acceptedCnt = rows => rows.filter(r => {
+                const t = parseLanding(r.landing);
+                return t >= from.getTime() && t < to.getTime();
+            }).length;
+            const pk1Accepted = acceptedCnt(pk1);
+
+            const num = suffix => { const el = document.getElementById(cfg.prefix + suffix); return el ? (parseInt(el.value, 10) || 0) : 0; };
+            // ПК2 считается как ПК1 — по времени посадки; ручное поле — запасной вариант для старого формата (без «Время посадки»)
+            const pk2Accepted = pk2.some(r => r.landing) ? acceptedCnt(pk2) : num('Pk2Accepted');
+
+            const text =
+`${dateStr}
+
+Остатки ПК2 робот - ${whFmtNum(robotCnt(pk2))}
+Остатки ПК2 1 Блок - ${whFmtNum(num('Pk2B1'))}
+Остатки ПК2 4 Блок - ${whFmtNum(num('Pk2B4'))}
+Сколько приняли ПК2 - ${whFmtNum(pk2Accepted)}
+В блоке ПК2 - ${whFmtNum(blockCnt(pk2))}
+
+Остатки ПК1 робот - ${whFmtNum(robotCnt(pk1))}
+Остатки ПК1 4 Блок - ${whFmtNum(num('Pk1B4'))}
+Сколько приняли ПК1 - ${whFmtNum(pk1Accepted)}
+В блоке ПК1 - ${whFmtNum(blockCnt(pk1))}`;
+
+            document.getElementById(cfg.prefix + 'Text').textContent = text;
+            document.getElementById(cfg.prefix + 'TextCard').classList.remove('hidden');
+        }
+
+        function copyWhDailyText(key) {
+            const cfg = WH_PAGES[key];
+            const text = document.getElementById(cfg.prefix + 'Text').textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                document.getElementById(cfg.prefix + 'Status').textContent = '✅ Текст скопирован';
             });
-            parts.push('</tbody></table>');
-            el.innerHTML = parts.join('');
         }
 
-        function clearWhStock() {
-            whStockRows = [];
-            whStockHeaders = [];
-            whStockRawRows = [];
-            whStockColIdx = {};
-            document.getElementById('whStockFile').value = '';
-            document.getElementById('whStockStatus').textContent = '';
-            document.getElementById('whStockResults').classList.add('hidden');
-            document.getElementById('whStockSummaryTable').innerHTML = '';
+        function renderWhStockTable(key) {
+            const cfg = WH_PAGES[key];
+            const el = document.getElementById(cfg.prefix + 'SummaryTable');
+            if (!el) return;
+
+            const tableHtml = (headers, rows) => {
+                const parts = [`<table style="width:100%; border-collapse:collapse; font-size:12px;"><thead><tr style="background:var(--border); position:sticky; top:0;">${headers.map(c => `<th style="padding:6px 10px; border:1px solid var(--border); white-space:nowrap;">${c}</th>`).join('')}</tr></thead><tbody>`];
+                rows.forEach(r => {
+                    parts.push(`<tr style="background:${whStockRowBg(r)};">` +
+                        r.map(v => `<td style="padding:5px 10px; border:1px solid var(--border); white-space:nowrap;">${v}</td>`).join('') +
+                        '</tr>');
+                });
+                parts.push('</tbody></table>');
+                return parts.join('');
+            };
+
+            el.innerHTML = tableHtml(whHeadersForFmt(whFmtOf(key)), whReportData[key]);
+        }
+
+        function clearWhStock(key) {
+            const cfg = WH_PAGES[key];
+            if (cfg.daily) {
+                whReportData.daily_pk1 = [];
+                whReportData.daily_pk2 = [];
+                whParsedData.daily_pk1 = [];
+                whParsedData.daily_pk2 = [];
+                document.getElementById(cfg.prefix + 'FilePk1').value = '';
+                document.getElementById(cfg.prefix + 'FilePk2').value = '';
+                const tc = document.getElementById(cfg.prefix + 'TextCard');
+                if (tc) tc.classList.add('hidden');
+            } else {
+                whParsedData[key] = [];
+                whReportData[key] = [];
+                document.getElementById(cfg.prefix + 'File').value = '';
+            }
+            document.getElementById(cfg.prefix + 'Status').textContent = '';
+            document.getElementById(cfg.prefix + 'Results').classList.add('hidden');
+            const tbl = document.getElementById(cfg.prefix + 'SummaryTable');
+            if (tbl) tbl.innerHTML = '';
         }
 
         function whColLetter(n) { // 1-based: 1->A, 27->AA ...
@@ -4769,85 +5176,103 @@
             return s;
         }
 
-        async function downloadWhStockExcel() {
-            if (!whStockRows.length || !whStockRawRows.length) {
+        // Заполняет лист Excel: авто-ширина, стилизованная шапка, подсветка Frozen (последняя колонка ПК1)
+        function whFillSheet(ws, headers, rows) {
+            const RED_ROW  = 'FFFFCCCC';
+            const GREY_HDR = 'FFD9D9D9';
+            const BLACK    = 'FF000000';
+            const FONT = 'Calibri', FSIZE = 11;
+            const BD = { top: { style: 'thin', color: { argb: BLACK } }, bottom: { style: 'thin', color: { argb: BLACK } }, left: { style: 'thin', color: { argb: BLACK } }, right: { style: 'thin', color: { argb: BLACK } } };
+
+            const nCols = headers.length;
+            const specCol = 2; // описание/спецификация — выравнивание влево
+
+            // Авто-ширина колонок по максимальной длине содержимого
+            const widths = headers.map(h => h.length);
+            rows.forEach(r => {
+                for (let i = 0; i < r.length; i++) {
+                    const l = (r[i] === null || r[i] === undefined ? '' : r[i].toString()).length;
+                    if (l > widths[i]) widths[i] = l;
+                }
+            });
+
+            for (let ci = 1; ci <= nCols; ci++) {
+                const col = ws.getColumn(ci);
+                col.width = Math.min(Math.max(widths[ci - 1] + 2, 8), 50);
+                col.font = { name: FONT, size: FSIZE, color: { argb: BLACK } };
+                col.border = BD;
+                col.alignment = { horizontal: ci === specCol ? 'left' : 'center', vertical: 'middle' };
+            }
+
+            // Шапка таблицы — первая строка, без титульника и сводки
+            const hdrRow = ws.addRow(headers);
+            hdrRow.eachCell(c => {
+                c.style = {
+                    fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: GREY_HDR } },
+                    font: { name: FONT, size: FSIZE, bold: true, color: { argb: BLACK } },
+                    alignment: { horizontal: 'center', vertical: 'middle', wrapText: true },
+                    border: BD
+                };
+            });
+            hdrRow.height = 30;
+            ws.views = [{ state: 'frozen', ySplit: 1 }];
+
+            // Значения как есть (строки — чтобы не было 8,26E+11 и не терялись нули)
+            rows.forEach(r => {
+                const row = ws.addRow(r.map(v => (v === null || v === undefined) ? '' : v));
+                const st = (r[r.length - 1] || '').toString().trim().toLowerCase();
+                if (st === 'frozen') {
+                    row.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: RED_ROW } };
+                }
+            });
+        }
+
+        async function downloadWhStockExcel(key) {
+            const cfg = WH_PAGES[key];
+
+            // У ПК1 и ПК2 разные раскладки — для ежедневного остатка делаем отдельные листы
+            const sheets = [];
+            if (cfg.daily) {
+                ['pk1', 'pk2'].forEach(part => {
+                    const parsed = whParsedData['daily_' + part];
+                    if (parsed.length) {
+                        sheets.push({ name: WH_LABELS[part], headers: whHeadersForFmt(parsed[0]._fmt), rows: parsed.map(r => whRowToCells(r)) });
+                    }
+                });
+            } else if (whReportData[key].length) {
+                sheets.push({ name: 'Складские запасы', headers: whHeadersForFmt(whFmtOf(key)), rows: whReportData[key] });
+            }
+            if (!sheets.length) {
                 alert('Сначала загрузите файл и сформируйте отчёт');
                 return;
             }
 
-            const status = document.getElementById('whStockStatus');
+            const status = document.getElementById(cfg.prefix + 'Status');
             try {
                 status.textContent = '⏳ Формирование Excel...';
                 await new Promise(r => setTimeout(r, 30)); // дать статусу отрисоваться
 
                 const workbook = new ExcelJS.Workbook();
-                const ws = workbook.addWorksheet('Складские запасы');
-
-                const RED_ROW  = 'FFFFCCCC';
-                const GREY_HDR = 'FFD9D9D9';
-                const BLACK    = 'FF000000';
-                const FONT = 'Calibri', FSIZE = 11;
-                const BD = { top: { style: 'thin', color: { argb: BLACK } }, bottom: { style: 'thin', color: { argb: BLACK } }, left: { style: 'thin', color: { argb: BLACK } }, right: { style: 'thin', color: { argb: BLACK } } };
-
-                const nCols = whStockHeaders.length;
-
-                // Авто-ширина колонок по максимальной длине содержимого
-                const widths = whStockHeaders.map(h => h.length);
-                whStockRawRows.forEach(r => {
-                    for (let i = 0; i < r.length; i++) {
-                        const l = (r[i] === null || r[i] === undefined ? '' : r[i].toString()).length;
-                        if (l > widths[i]) widths[i] = l;
-                    }
-                });
-
-                for (let ci = 1; ci <= nCols; ci++) {
-                    const col = ws.getColumn(ci);
-                    col.width = Math.min(Math.max(widths[ci - 1] + 2, 8), 50);
-                    col.font = { name: FONT, size: FSIZE, color: { argb: BLACK } };
-                    col.border = BD;
-                    col.alignment = { horizontal: ci === 2 ? 'left' : 'center', vertical: 'middle' };
-                }
-
-                // Шапка таблицы — первая строка, без титульника и сводки
-                const hdrRow = ws.addRow(whStockHeaders);
-                hdrRow.eachCell(c => {
-                    c.style = {
-                        fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: GREY_HDR } },
-                        font: { name: FONT, size: FSIZE, bold: true, color: { argb: BLACK } },
-                        alignment: { horizontal: 'center', vertical: 'middle', wrapText: true },
-                        border: BD
-                    };
-                });
-                hdrRow.height = 30;
-                ws.views = [{ state: 'frozen', ySplit: 1 }];
-
-                // Значения как есть (строки — чтобы не было 8,26E+11 и не терялись нули)
-                const sIdx = whStockColIdx.statusIdx;
-                whStockRawRows.forEach(r => {
-                    const row = ws.addRow(r.map(v => (v === null || v === undefined) ? '' : v));
-                    const st = sIdx !== undefined ? (r[sIdx] || '').toString().trim().toLowerCase() : '';
-                    if (st === 'frozen') {
-                        row.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: RED_ROW } };
-                    }
-                });
+                sheets.forEach(s => whFillSheet(workbook.addWorksheet(s.name), s.headers, s.rows));
 
                 const buffer = await workbook.xlsx.writeBuffer();
                 const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = url;
-                a.download = 'sklad_zapasy.xlsx';
+                a.download = cfg.file;
                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
                 URL.revokeObjectURL(url);
-                status.textContent = `✅ Загружено ${whStockRows.length} строк, Excel сформирован`;
+                const total = sheets.reduce((s, sh) => s + sh.rows.length, 0);
+                status.textContent = `✅ Загружено ${total} строк, Excel сформирован`;
             } catch (err) {
                 status.textContent = '❌ Ошибка при формировании Excel: ' + err.message;
                 console.error(err);
             }
         }
-        // ===== КОНЕЦ ОТЧЕТА ПО СКЛАДСКИМ ЗАПАСАМ =====
+        // ===== КОНЕЦ ОТЧЕТОВ ПО СКЛАДСКИМ ЗАПАСАМ =====
 
     </script>
 </body>
